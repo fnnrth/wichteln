@@ -1,0 +1,704 @@
+<title>Snackwichteln</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Layout: eine schmale Spalte unter einem Strickpullover-Band. Bühne (Anmelden/Päckchen) als bestickter Patch, darunter die Wichtelkette, ganz unten die Boss-Zentrale nur für den Owner. Bewusst nur ein (Nacht-)Theme, damit der Schnee leuchtet. */
+:root {
+  --bg: #11202f;
+  --card: #1a2d40;
+  --card2: #22394f;
+  --ink: #f4efe6;
+  --muted: #a7b6c4;
+  --red: #e2483f;
+  --red-d: #a92e28;
+  --gold: #f3c24f;
+  --mint: #7fd3b8;
+  --blue: #4a78c2;
+  --line: rgba(244, 239, 230, .14);
+  --display: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+html { background: var(--bg); }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); min-height: 100%; overflow-x: hidden; }
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+.knit {
+  position: relative; z-index: 1;
+  height: calc(28px + env(safe-area-inset-top, 0px));
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  background:
+    linear-gradient(135deg, var(--red) 25%, transparent 25%) -14px 0 / 28px 28px,
+    linear-gradient(225deg, var(--red) 25%, transparent 25%) -14px 0 / 28px 28px,
+    linear-gradient(315deg, var(--red) 25%, transparent 25%) 0 0 / 28px 28px,
+    linear-gradient(45deg, var(--red) 25%, transparent 25%) 0 0 / 28px 28px,
+    var(--ink);
+  background-position-y: bottom;
+  border-bottom: 4px solid var(--red-d);
+}
+
+.wrap {
+  position: relative; z-index: 1;
+  max-width: 640px; margin: 0 auto;
+  padding-block: 28px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px;
+}
+
+header { text-align: center; display: grid; gap: 4px; }
+.eyebrow { margin: 0; color: var(--gold); font-weight: 800; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+h1 { margin: 0; line-height: 1; }
+.title-btn {
+  font: inherit; font-family: var(--display); font-size: clamp(2.8rem, 12vw, 4.6rem);
+  color: var(--red); background: none; border: 0; padding: 0; cursor: pointer;
+  text-shadow: 3px 3px 0 var(--gold), 6px 6px 0 rgba(0,0,0,.25);
+  transition: transform .2s;
+}
+.title-btn:hover { transform: rotate(-2deg) scale(1.03); }
+.sub { margin: 6px 0 0; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+h2 { font-family: var(--display); font-weight: 400; font-size: 1.6rem; margin: 0 0 12px; letter-spacing: .01em; text-wrap: balance; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px 22px; }
+.stage { outline: 2px dashed rgba(243, 194, 79, .4); outline-offset: -10px; min-height: 180px; }
+.stage > * + * { margin-top: 12px; }
+.big { font-family: var(--display); font-size: 1.55rem; line-height: 1.2; margin: 0; text-wrap: balance; }
+.muted { color: var(--muted); margin: 0; }
+.center { text-align: center; }
+
+.form { display: grid; gap: 8px; }
+label { font-weight: 800; font-size: .9rem; margin-top: 6px; }
+input, textarea {
+  font: inherit; color: var(--ink); background: var(--bg);
+  border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; width: 100%; box-sizing: border-box;
+}
+textarea { resize: vertical; }
+input:focus, textarea:focus { outline: none; border-color: var(--gold); }
+
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.btn {
+  font-family: var(--display); font-size: 1.1rem; letter-spacing: .02em;
+  color: var(--ink); background: var(--red); border: 0; border-radius: 999px;
+  padding: 10px 22px; cursor: pointer;
+  box-shadow: 0 4px 0 var(--red-d); transition: transform .08s, box-shadow .08s, background .2s;
+}
+.btn:hover { background: #ec5a51; }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--red-d); }
+.btn.ghost { background: transparent; border: 2px solid var(--line); box-shadow: none; }
+.btn.ghost:hover { border-color: var(--gold); color: var(--gold); }
+.btn.tiny { font-size: .9rem; padding: 5px 14px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; transform: none; }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+.note { background: var(--card2); border-radius: 12px; padding: 12px 14px; }
+.note .label { display: block; color: var(--mint); font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.note p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Päckchen */
+.gift { position: relative; display: block; width: 150px; height: 150px; margin: 18px auto 4px; background: none; border: 0; padding: 0; cursor: pointer; }
+.gift .box { position: absolute; bottom: 0; left: 12px; right: 12px; height: 92px; border-radius: 6px;
+  background: linear-gradient(90deg, transparent 43%, var(--gold) 43% 57%, transparent 57%), var(--red); }
+.gift .lid { position: absolute; top: 34px; left: 2px; right: 2px; height: 30px; border-radius: 6px;
+  background: linear-gradient(90deg, transparent 44%, var(--gold) 44% 56%, transparent 56%), var(--red-d); }
+.gift .bow { position: absolute; top: 6px; left: 50%; width: 0; height: 0; }
+.gift .bow::before, .gift .bow::after { content: ""; position: absolute; top: 0; width: 26px; height: 22px; border: 6px solid var(--gold); border-radius: 50% 50% 0 50%; }
+.gift .bow::before { right: 0; }
+.gift .bow::after { left: 0; transform: scaleX(-1); }
+.gift:hover { animation: wiggle .6s ease-in-out; }
+.gift.opening { animation: shake .9s ease-in-out; }
+.gift.opening .lid, .gift.opening .bow { animation: pop .55s .7s ease-in forwards; }
+@keyframes wiggle { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes shake { 10%,30%,50%,70% { transform: translateX(-6px) rotate(-4deg); } 20%,40%,60%,80% { transform: translateX(6px) rotate(4deg); } }
+@keyframes pop { to { transform: translateY(-140px) rotate(-35deg); opacity: 0; } }
+
+.reveal-name { font-family: var(--display); font-size: clamp(2.4rem, 10vw, 3.4rem); color: var(--gold); line-height: 1.05; margin: 0; overflow-wrap: anywhere; animation: zoom .6s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes zoom { from { transform: scale(.3); opacity: 0; } }
+
+/* Wichtelkette */
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { background: var(--card2); border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 700; animation: bob 3.2s ease-in-out infinite; animation-delay: var(--d, 0s); overflow-wrap: anywhere; }
+.chip.me { border-color: var(--gold); }
+.chip small { color: var(--gold); font-weight: 800; }
+.chips .empty { color: var(--muted); }
+@keyframes bob { 50% { transform: translateY(-4px) rotate(-1deg); } }
+
+/* Boss-Zentrale */
+.admin { border-color: rgba(243, 194, 79, .45); }
+.roster { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; }
+.roster li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.roster span { min-width: 0; overflow-wrap: anywhere; }
+
+/* Päckchenstapel links und rechts (nur wenn neben der Spalte Platz ist) */
+.pile {
+  position: fixed; bottom: 0; z-index: 2; box-sizing: border-box;
+  width: calc((100vw - 680px) / 2);
+  display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start; align-items: flex-end;
+  gap: 2px 8px; padding: 0 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+.pile.left { left: 0; }
+.pile.right { right: 0; }
+@media (max-width: 999px) { .pile { display: none; } }
+.pkg {
+  pointer-events: auto; position: relative; margin-top: 20px; padding: 0; border: 0; border-radius: 6px; cursor: pointer;
+  width: var(--w); height: var(--h); transform: rotate(var(--r));
+  background: linear-gradient(90deg, transparent 42%, var(--rib) 42% 58%, transparent 58%), var(--col);
+  box-shadow: inset 0 -7px 0 rgba(0, 0, 0, .18), 0 4px 10px rgba(0, 0, 0, .3);
+}
+.c0 { --col: var(--red); --rib: var(--gold); }
+.c1 { --col: var(--mint); --rib: var(--red); }
+.c2 { --col: var(--gold); --rib: var(--red-d); }
+.c3 { --col: var(--blue); --rib: var(--ink); }
+.pkg-bow { position: absolute; top: -13px; left: 50%; width: 0; height: 0; }
+.pkg-bow::before, .pkg-bow::after { content: ""; position: absolute; top: 0; width: 14px; height: 11px; border: 4px solid var(--rib); border-radius: 50% 50% 0 50%; }
+.pkg-bow::before { right: 0; }
+.pkg-bow::after { left: 0; transform: scaleX(-1); }
+.pkg-tag {
+  position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%) rotate(4deg);
+  max-width: 130%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: var(--ink); color: var(--bg); font: 800 .72rem/1.4 var(--body); padding: 1px 6px; border-radius: 4px;
+}
+.pkg.drop { animation: drop 1.1s ease-in both; animation-delay: var(--delay, 0s); }
+.pkg.poke { animation: wiggle .6s ease-in-out; }
+.pkg.poof { animation: poof .45s ease-in forwards; }
+.pkg.jiggle { animation: jiggle .9s ease-in-out; }
+@keyframes jiggle {
+  20% { transform: translateY(-12px) rotate(calc(var(--r) - 9deg)); }
+  40% { transform: translateY(0) rotate(calc(var(--r) + 7deg)); }
+  55% { transform: translateY(-5px) rotate(calc(var(--r) - 4deg)); }
+  70%, 100% { transform: translateY(0) rotate(var(--r)); }
+}
+
+/* Wer gerade online ist: Wichtelmützen */
+.online { display: grid; justify-items: center; gap: 8px; margin-top: 10px; }
+.online ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; }
+.online-label { color: var(--muted); font-size: .82rem; font-weight: 700; }
+.hat { display: grid; justify-items: center; gap: 2px; animation: bob 3s ease-in-out infinite; }
+.hat-cap { position: relative; width: 28px; height: 28px; }
+.hat-cap::before { content: ""; position: absolute; inset: 2px 3px 5px; background: var(--col); clip-path: polygon(0 100%, 100% 100%, 80% 0); }
+.hat-cap::after { content: ""; position: absolute; left: 0; right: 0; bottom: 1px; height: 7px; background: var(--ink); border-radius: 4px; }
+.hat-cap i { position: absolute; top: 0; right: 1px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+.hat-name { font-size: .75rem; font-weight: 800; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Easter Egg */
+.rudolph { position: fixed; z-index: 26; top: 28%; right: 0; font-size: 5rem; pointer-events: none; transform: translateX(120%); }
+.rudolph.crash { animation: crash 2.6s cubic-bezier(.4, 0, .6, 1) forwards; }
+@keyframes crash {
+  0% { transform: translateX(120%) rotate(0); }
+  40% { transform: translateX(-42vw) rotate(-12deg); }
+  46% { transform: translateX(-38vw) rotate(25deg) scale(1.2); }
+  100% { transform: translateX(-36vw) translateY(90vh) rotate(600deg); }
+}
+.wrap.quake { animation: quake .5s; }
+@keyframes quake { 20%, 60% { transform: translate(-8px, 4px); } 40%, 80% { transform: translate(8px, -4px); } }
+@keyframes drop {
+  0% { transform: translateY(-110vh) rotate(calc(var(--r) - 50deg)); }
+  60% { transform: translateY(0) rotate(var(--r)); }
+  75% { transform: translateY(-22px) rotate(calc(var(--r) + 6deg)); }
+  88% { transform: translateY(0) rotate(var(--r)); }
+  94% { transform: translateY(-6px) rotate(var(--r)); }
+  100% { transform: translateY(0) rotate(var(--r)); }
+}
+@keyframes poof { to { transform: scale(0) rotate(120deg); opacity: 0; } }
+
+/* Toast, Overlay, Schlitten */
+.toast {
+  position: fixed; z-index: 30; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 140%); max-width: calc(100% - 32px); width: max-content;
+  background: var(--ink); color: var(--bg); font-weight: 800; border-radius: 14px; padding: 12px 18px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.4); transition: transform .35s cubic-bezier(.2, 1.4, .4, 1);
+}
+.toast.show { transform: translate(-50%, 0); }
+.overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(8, 15, 23, .88); padding: 16px; }
+.overlay[hidden] { display: none; }
+.slot { text-align: center; display: grid; gap: 14px; }
+.slot-name { font-family: var(--display); font-size: clamp(2.2rem, 10vw, 3.6rem); color: var(--gold); min-height: 1.2em; overflow-wrap: anywhere; }
+.sleigh { position: fixed; z-index: 25; top: 16%; left: 0; font-size: 3rem; white-space: nowrap; pointer-events: none; transform: translateX(-110%); }
+.sleigh.fly { animation: fly 2.8s linear forwards; }
+@keyframes fly { 0% { transform: translateX(-110%) translateY(0); } 50% { transform: translateX(50vw) translateY(-30px); } 100% { transform: translateX(110vw) translateY(10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="knit" aria-hidden="true"></div>
+<div class="pile left" id="pileL"></div>
+<div class="pile right" id="pileR"></div>
+<main class="wrap">
+  <header>
+    <p class="eyebrow">Wichtelwerkstatt 2026</p>
+    <h1><button class="title-btn" data-act="wisdom" title="Klick für eine Snack-Weisheit">Snackwichteln</button></h1>
+    <p class="sub" id="sub">Snacks tauschen, Herzen gewinnen.</p>
+    <div class="online" id="online" hidden></div>
+  </header>
+
+  <section class="card stage" id="stage" aria-live="polite">
+    <p class="big">Die Elfen suchen noch die Wichtelliste…</p>
+    <p class="muted">Einen Moment, die haben kurze Beine.</p>
+  </section>
+
+  <section>
+    <h2>Wer ist im Lostopf</h2>
+    <ul class="chips" id="chips"><li class="empty">Die Liste wird gerade aus dem Kamin geholt…</li></ul>
+  </section>
+
+  <section class="card admin" id="admin" hidden></section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="overlay" id="overlay" hidden>
+  <div class="slot">
+    <p class="eyebrow" id="slotLabel">Die Elfen mischen…</p>
+    <div class="slot-name" id="slotName"></div>
+  </div>
+</div>
+<div class="sleigh" id="sleigh" aria-hidden="true">🛷🦌🦌🦌</div>
+<div class="rudolph" id="rudolph" aria-hidden="true">🦌</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const motionOk = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const T = {
+  join: [
+    'Eingetragen! Der Weihnachtsmann hat dich auf die Liste gesetzt. Die gute, hoffentlich.',
+    'Du bist drin. Ab jetzt beobachten dich die Elfen beim Snacken.',
+    'Willkommen in der Wichtelwerkstatt! Bitte keine Rosinen schmuggeln.',
+    'Angemeldet. Rudolphs Nase hat kurz geblinkt, das ist ein gutes Zeichen.',
+    'Notiert! Deine Snack-Karma-Punkte werden jetzt geprüft.',
+  ],
+  edit: ['Gespeichert. Die Elfen haben es mit Glitzerstift korrigiert.', 'Aktualisiert. Der Weihnachtsmann radiert ungern, aber für dich macht er es.'],
+  leave: ['Abgemeldet. Irgendwo weint ein Lebkuchenmann.', 'Okay, du bist raus. Der Grinch nickt zufrieden.'],
+  mixing: ['Die Elfen mischen die Lose…', 'Rudolph schüttelt den Lostopf…', 'Der Weihnachtsmann zieht mit verbundenen Augen…'],
+  draw: ['Das Schicksal ist besiegelt! Kein Umtausch, keine Reklamation.', 'Gemischt, gezogen, verkuppelt. Die Elfen gehen jetzt Glühwein trinken.', 'Erledigt. Ab jetzt wird heimlich eingekauft.'],
+  reveal: ['Psst! Das bleibt unter uns.', 'Pokerface aufsetzen. Niemand darf etwas merken.', 'Ab jetzt nur noch unauffällig Snack-Vorlieben ausspionieren.'],
+  secret: ['Kein Wort zu niemandem. Die Elfen haben überall Ohren.', 'Wer petzt, bekommt nächstes Jahr Rosinenbrötchen.'],
+  oops: ['Da ist ein Elf übers Kabel gestolpert.', 'Der Schlitten hat kurz gestottert.', 'Das hat nicht geklappt, der Grinch war es.'],
+  arrive: [
+    n => `Lieferung! ${n} wurde gerade in den Lostopf geworfen.`,
+    n => `Ding dong! ${n} ist jetzt auch dabei.`,
+    n => `Frisch vom Schlitten: ${n}.`,
+    n => `${n} hat sich reingeschmuggelt. Die Elfen haben es genau gesehen.`,
+  ],
+  poke: [
+    n => `Nicht schütteln! Da ist ${n} drin.`,
+    n => `Psst, ${n} schläft da drin.`,
+    n => `Klopf klopf. ${n} macht nicht auf.`,
+    n => `Zerbrechlich! Inhalt: ${n}.`,
+  ],
+  lurk: [
+    n => `${n} lungert jetzt auch hier rum.`,
+    n => `${n} ist in die Werkstatt geschlichen.`,
+    n => `Achtung, ${n} schaut gerade zu.`,
+    n => `${n} ist da. Snacks verstecken!`,
+  ],
+  rudolph: [
+    'RUDOLPH! Wer hat ihm schon wieder Glühwein gegeben?',
+    'Rudolph hat die Kurve nicht gekriegt. Bitte nicht füttern.',
+    'Notlandung! Rudolph sucht noch seinen Führerschein.',
+  ],
+  wisdom: [
+    'Snack-Weisheit: Wer Lebkuchen teilt, hat mehr Freunde. Und weniger Lebkuchen.',
+    'Snack-Weisheit: Ein Keks am Tag hält den Grinch fern.',
+    'Snack-Weisheit: Nüsse sind kein Gemüse, egal was die Packung sagt.',
+    'Snack-Weisheit: Die besten Geschenke knistern beim Auspacken.',
+    'Snack-Weisheit: Lakritz spaltet Teams. Wähle weise.',
+  ],
+};
+
+// Mischen, dann beschenkt jede Person die nächste im Kreis: niemand zieht sich selbst, keine Zweierpärchen.
+function derange(ids) {
+  const a = [...ids];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a.map((g, i) => [g, a[(i + 1) % a.length]]);
+}
+for (let k = 0; k < 50; k++) {
+  const ids = ['a', 'b', 'c', 'd', 'e'], p = derange(ids);
+  console.assert(p.every(([g, r]) => g !== r) && new Set(p.map(x => x[1])).size === ids.length, 'derange kaputt');
+}
+
+/* ---------- Effekte ---------- */
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 4200); }
+function boom(big) {
+  if (!window.confetti) return;
+  const o = { colors: ['#e2483f', '#f3c24f', '#7fd3b8', '#f4efe6'], disableForReducedMotion: true };
+  confetti({ ...o, particleCount: big ? 160 : 80, spread: big ? 100 : 70, origin: { y: .65 } });
+  if (big) {
+    setTimeout(() => confetti({ ...o, particleCount: 80, angle: 60, spread: 60, origin: { x: 0, y: .7 } }), 250);
+    setTimeout(() => confetti({ ...o, particleCount: 80, angle: 120, spread: 60, origin: { x: 1, y: .7 } }), 400);
+  }
+}
+function sleigh() { if (!motionOk) return; const s = $('#sleigh'); s.classList.remove('fly'); void s.offsetWidth; s.classList.add('fly'); }
+let snowBurst = () => {};
+(function snow() {
+  if (!motionOk) return;
+  const c = $('#snow'), x = c.getContext('2d'), dpr = devicePixelRatio || 1;
+  let w, h, fl = [];
+  const size = () => { w = c.width = innerWidth * dpr; h = c.height = innerHeight * dpr; };
+  size(); addEventListener('resize', size);
+  const mk = () => ({ x: Math.random() * w, y: -10, r: (Math.random() * 2.2 + .8) * dpr, s: (Math.random() * .6 + .3) * dpr, d: Math.random() * 7 });
+  for (let i = 0; i < 90; i++) fl.push({ ...mk(), y: Math.random() * h });
+  snowBurst = () => { for (let i = 0; i < 140; i++) fl.push({ ...mk(), y: -Math.random() * h * .4, s: (Math.random() * 1.5 + .8) * dpr, extra: true }); };
+  (function tick() {
+    x.clearRect(0, 0, w, h); x.fillStyle = 'rgba(244,239,230,.8)'; x.beginPath();
+    fl = fl.filter(f => {
+      f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .4;
+      if (f.y > h + 5) { if (f.extra) return false; Object.assign(f, mk()); }
+      x.moveTo(f.x, f.y); x.arc(f.x, f.y, f.r, 0, 7); return true;
+    });
+    x.fill(); requestAnimationFrame(tick);
+  })();
+})();
+
+/* ---------- Zustand ---------- */
+const S = {
+  db: null, uid: null, owner: false, noDb: false, readOnly: false, timedOut: false,
+  parts: [], partsFresh: false, status: null, assign: null, mine: null,
+  loaded: { parts: false, status: false, assign: false },
+  editing: false, revealed: false, busy: false, confirm: null, ct: null,
+};
+const allLoaded = () => S.loaded.parts && S.loaded.status && S.loaded.assign;
+
+function stageView() {
+  if (S.noDb) return ['nodb'];
+  if (!allLoaded()) return [S.timedOut ? 'slow' : 'loading'];
+  if (S.status?.drawn) {
+    if (S.assign) return S.revealed ? ['revealed', S.assign.name, S.assign.notes] : ['gift'];
+    return ['missed'];
+  }
+  if (S.readOnly && !S.mine) return ['readonly'];
+  if (!S.mine || S.editing) return ['form', !!S.mine, S.busy];
+  return ['joined', S.mine.name, S.mine.notes, S.confirm === 'leave'];
+}
+
+const STAGE = {
+  loading: () => `<p class="big">Die Elfen suchen noch die Wichtelliste…</p><p class="muted">Einen Moment, die haben kurze Beine.</p>`,
+  slow: () => `<p class="big">Die Wichtelliste antwortet gerade nicht.</p><p class="muted">Vielleicht hängt das WLAN im Kamin fest. Lade die Seite gleich nochmal.</p>`,
+  nodb: () => `<p class="big">Hier wichteln nur angemeldete Wichtel.</p><p class="muted">Öffne die Seite eingeloggt auf claude.ai, dann kannst du dich eintragen.</p>`,
+  readonly: () => `<p class="big">Du darfst zuschauen, aber noch nicht mitmachen.</p><p class="muted">Dir fehlen die Mitmach-Rechte. Frag den Wichtel-Boss nach dem richtigen Link.</p>`,
+  form: (editing, busy) => `
+    <h2>${editing ? 'Eintrag ändern' : 'Trag dich ein'}</h2>
+    <form id="join" class="form">
+      <label for="f-name">Dein Name</label>
+      <input id="f-name" name="name" maxlength="40" required autocomplete="name" placeholder="z.B. Keks-Kevin" value="${esc(editing ? S.mine.name : '')}">
+      <label for="f-notes">Vegan, vegetarisch, Allergien, Unverträglichkeiten</label>
+      <textarea id="f-notes" name="notes" maxlength="300" rows="3" placeholder="z.B. vegan, Nussallergie, kein Gluten">${esc(editing ? S.mine.notes : '')}</textarea>      <div class="row">
+        <button class="btn" type="submit" ${busy ? 'disabled' : ''}>${editing ? 'Speichern' : 'Ich bin dabei!'}</button>
+        ${editing ? '<button class="btn ghost" type="button" data-act="cancel">Abbrechen</button>' : ''}
+      </div>
+    </form>`,
+  joined: (name, notes, confirmLeave) => `
+    <p class="eyebrow">Du bist im Lostopf</p>
+    <p class="big">Hallo ${esc(name)}! 🎄</p>
+    <div class="note"><span class="label">Darauf muss dein Wichtel achten</span><p>${notes ? esc(notes) : 'Nichts, du isst einfach alles. Respekt.'}</p></div>
+    <p class="muted">Sobald der Wichtel-Boss auslost, liegt hier dein Päckchen.</p>
+    <div class="row">
+      <button class="btn ghost" data-act="edit">Ändern</button>
+      <button class="btn ghost" data-act="leave">${confirmLeave ? 'Wirklich kneifen?' : 'Doch kneifen'}</button>
+    </div>`,
+  gift: () => `
+    <p class="eyebrow">Die Lose sind gefallen</p>
+    <p class="big">In diesem Päckchen steckt, wen du beschenkst.</p>
+    <button class="gift" data-act="open" aria-label="Päckchen auspacken"><span class="box"></span><span class="lid"></span><span class="bow"></span></button>
+    <p class="muted center">Draufklicken zum Auspacken</p>`,
+  revealed: (name, notes) => `
+    <p class="eyebrow">Du beschenkst</p>
+    <p class="reveal-name">${esc(name)}</p>
+    <div class="note"><span class="label">Darauf musst du achten</span><p>${notes ? esc(notes) : 'Keine Einschränkungen. Freie Snackwahl!'}</p></div>
+    <p class="muted">${esc(pick(T.secret))}</p>
+    <div class="row"><button class="btn ghost" data-act="wrap">Wieder einpacken</button></div>`,
+  missed: () => `<p class="big">Die Auslosung ist schon gelaufen.</p><p class="muted">Du warst nicht im Lostopf. Der Weihnachtsmann ist enttäuscht, aber nicht überrascht.</p>`,
+};
+
+let lastStage = '', lastChips = '';
+function render() {
+  const v = stageView(), key = JSON.stringify(v);
+  if (key !== lastStage) { lastStage = key; $('#stage').innerHTML = STAGE[v[0]](...v.slice(1)); }
+
+  const n = S.parts.length;
+  $('#sub').textContent = !allLoaded() ? 'Snacks tauschen, Herzen gewinnen.'
+    : S.status?.drawn ? `Ausgelost am ${new Date(S.status.drawnAt).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })} · ${S.status.count} Wichtel im Spiel`
+    : n ? `${n} Wichtel im Lostopf` : 'Der Lostopf ist noch leer';
+
+  const chips = !allLoaded() ? lastChips || '<li class="empty">Die Liste wird gerade aus dem Kamin geholt…</li>'
+    : !n ? '<li class="empty">Noch niemand da. Sei der erste Wichtel!</li>'
+    : S.parts.map((p, i) => `<li class="chip${p.id === S.uid ? ' me' : ''}" style="--d:${(i % 7) * -.45}s">${esc(p.name)}${p.id === S.uid ? ' <small>(du)</small>' : ''}</li>`).join('');
+  if (chips !== lastChips) { lastChips = chips; $('#chips').innerHTML = chips; }
+
+  renderAdmin();
+  renderOnline();
+  if (S.loaded.parts) renderPile();
+}
+
+/* ---------- Live-Zuschauer ---------- */
+const nameOf = by => S.parts.find(p => p.id === by)?.name || 'Unbekannter Wichtel';
+let lastOnline = '';
+function renderOnline() {
+  const box = $('#online');
+  if (!S.online) { box.hidden = true; return; }
+  const seen = new Map();
+  for (const p of S.online) if (p.kind === 'viewer') { const k = p.by || p.peer; if (!seen.has(k) || p.isMe) seen.set(k, p); }
+  const list = [...seen.values()].sort((a, b) => b.isMe - a.isMe);
+  const html = `<span class="online-label">${list.length <= 1 ? 'Nur du bist gerade in der Werkstatt. Gemütlich.' : `Gerade in der Werkstatt: ${list.length} Wichtel`}</span>
+    <ul>${list.map(p => `<li class="hat c${hash(p.by || p.peer) % 4}"><span class="hat-cap"><i></i></span><span class="hat-name">${p.isMe ? 'du' : esc(nameOf(p.by))}</span></li>`).join('')}</ul>`;
+  if (html !== lastOnline) { lastOnline = html; box.innerHTML = html; }
+  box.hidden = false;
+}
+
+async function initRoom() {
+  const room = await window.claude.use('room');
+  if (!room) return;
+  S.room = room;
+  const t0 = Date.now();
+  room.onPeers(ch => {
+    S.online = ch.peers;
+    if (Date.now() - t0 > 3000) for (const p of ch.joined) {
+      if (p.isMe || p.kind !== 'viewer') continue;
+      if (p.by && ch.peers.filter(x => x.by === p.by).length > 1) continue; // nur ein weiterer Tab
+      toast(pick(T.lurk)(nameOf(p.by)));
+    }
+    renderOnline();
+  }, () => { S.online = null; renderOnline(); });
+  room.on('rudolph', m => { if (m.sameTab) return; rudolph(); toast(`${m.isMe ? 'Du' : nameOf(m.by)} hat Rudolph losgelassen!`); });
+}
+
+/* ---------- Easter Egg: Konami-Code oder 5x schnell auf den Titel ---------- */
+function rudolph() {
+  snowBurst(); snowBurst();
+  if (!motionOk) return;
+  const r = $('#rudolph'); r.classList.remove('crash'); void r.offsetWidth; r.classList.add('crash');
+  setTimeout(() => { const w = $('.wrap'); w.classList.remove('quake'); void w.offsetWidth; w.classList.add('quake'); boom(); }, 1050);
+}
+let rudolphAt = 0;
+function releaseRudolph() {
+  if (Date.now() - rudolphAt < 6000) return;
+  rudolphAt = Date.now();
+  rudolph(); toast(pick(T.rudolph));
+  S.room?.emit('rudolph').catch(() => {});
+}
+const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+let kIdx = 0;
+addEventListener('keydown', e => {
+  if (e.target.closest?.('input, textarea')) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  kIdx = k === KONAMI[kIdx] ? kIdx + 1 : (k === KONAMI[0] ? 1 : 0);
+  if (kIdx === KONAMI.length) { kIdx = 0; releaseRudolph(); }
+});
+
+/* ---------- Päckchen wackeln ab und zu von selbst ---------- */
+(function jiggleLoop() {
+  if (!motionOk) return;
+  setTimeout(() => {
+    if (!document.hidden) {
+      const els = [...pile.values()].filter(e => !e.classList.contains('drop') && !e.classList.contains('poof'));
+      if (els.length) { const e = pick(els); e.classList.remove('poke', 'jiggle'); void e.offsetWidth; e.classList.add('jiggle'); }
+    }
+    jiggleLoop();
+  }, 2500 + Math.random() * 4000);
+})();
+
+// Jede Person liegt als Päckchen am Rand. Aussehen kommt aus der Id, damit alle dasselbe Päckchen sehen.
+const pile = new Map();
+let pileInit = false;
+const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+function renderPile() {
+  const ids = new Set(S.parts.map(p => p.id));
+  for (const [id, el] of pile) if (!ids.has(id)) { pile.delete(id); el.classList.add('poof'); setTimeout(() => el.remove(), 450); }
+  let i = 0;
+  for (const p of S.parts) {
+    let el = pile.get(p.id);
+    if (!el) {
+      const h = hash(p.id);
+      el = document.createElement('button');
+      el.className = `pkg c${h % 4} drop`;
+      el.dataset.act = 'poke'; el.dataset.id = p.id;
+      el.style.cssText = `--w:${64 + h % 28}px;--h:${46 + (h >> 3) % 22}px;--r:${(h >> 5) % 13 - 6}deg;--delay:${pileInit ? 0 : i++ * .12}s`;
+      el.innerHTML = '<span class="pkg-bow"></span><span class="pkg-tag"></span>';
+      el.addEventListener('animationend', () => el.classList.remove('drop', 'poke', 'jiggle'));
+      const L = $('#pileL'), R = $('#pileR');
+      (L.children.length <= R.children.length ? L : R).appendChild(el);
+      pile.set(p.id, el);
+      if (pileInit && p.id !== S.uid) toast(pick(T.arrive)(p.name));
+    }
+    el.querySelector('.pkg-tag').textContent = p.name;
+    el.setAttribute('aria-label', 'Päckchen von ' + p.name);
+  }
+  pileInit = true;
+}
+
+function btn(act, label, confirmLabel, cls = '', disabled = false) {
+  return `<button class="btn ${cls}" data-act="${act}" ${disabled || S.busy ? 'disabled' : ''}>${S.confirm === act ? confirmLabel : label}</button>`;
+}
+function renderAdmin() {
+  const a = $('#admin');
+  if (!S.owner || !allLoaded()) { a.hidden = true; return; }
+  a.hidden = false;
+  const drawn = S.status?.drawn, n = S.parts.length;
+  const state = drawn ? 'Die Auslosung ist durch. Alle können jetzt ihr Päckchen auspacken.'
+    : n < 3 ? `Ab 3 Wichteln kannst du auslosen. Gerade sind es ${n}.` : 'Alles bereit. Drück den Knopf, wenn alle drin sind.';
+  a.innerHTML = `
+    <h2>Wichtel-Boss-Zentrale</h2>
+    <p class="muted">Nur du siehst diesen Bereich. ${state}</p>
+    <div class="row">${drawn
+      ? btn('redraw', 'Neu auslosen', 'Wirklich neu mischen?') + btn('reset', 'Anmeldung wieder öffnen', 'Auslosung wirklich löschen?', 'ghost')
+      : btn('draw', 'Jetzt auslosen', 'Sicher? Dann wird gemischt!', '', n < 3)}</div>
+    <ul class="roster">${S.parts.map(p => `<li><span>${esc(p.name)}</span><button class="btn tiny ghost" data-act="del" data-id="${esc(p.id)}" ${S.busy ? 'disabled' : ''}>${S.confirm === 'del:' + p.id ? 'Wirklich raus?' : 'Entfernen'}</button></li>`).join('')}</ul>`;
+}
+
+function fail(err) {
+  console.error(err);
+  if (err?.code === 'invalid_argument' && !S.owner) S.readOnly = true;
+  toast(`${pick(T.oops)} Versuch es nochmal. (${err?.code || 'unbekannter Fehler'})`);
+}
+
+/* ---------- Auslosung (nur Owner) ---------- */
+async function slot(names, work) {
+  const o = $('#overlay'), el = $('#slotName'), lab = $('#slotLabel');
+  lab.textContent = pick(T.mixing); o.hidden = false;
+  let stop = false, delay = 60;
+  (async () => { while (!stop) { el.textContent = pick(names); await sleep(delay); delay = Math.min(delay * 1.06, 220); } })();
+  try {
+    await Promise.all([work, sleep(motionOk ? 2600 : 300)]);
+    stop = true; lab.textContent = 'Fertig gemischt!'; el.textContent = `${names.length} Wichtel verkuppelt`;
+    await sleep(1300);
+  } finally { stop = true; o.hidden = true; }
+}
+
+async function doDraw() {
+  if (!S.partsFresh) { toast('Die Liste lädt noch. Gleich nochmal drücken.'); return; }
+  const list = [...S.parts];
+  if (list.length < 3) return;
+  const byId = Object.fromEntries(list.map(p => [p.id, p]));
+  S.busy = true; render();
+  const work = (async () => {
+    if (S.status?.drawn) await S.db.doc('status/main').set({ drawn: false });
+    for (const [g, r] of derange(list.map(p => p.id))) await S.db.doc('ziehung/' + g).set({ name: byId[r].name, notes: byId[r].notes || '' });
+    const old = await S.db.collection('ziehung').get();
+    for (const d of old.docs) if (!byId[d.id]) await S.db.doc('ziehung/' + d.id).delete();
+    await S.db.doc('status/main').set({ drawn: true, drawnAt: Date.now(), count: list.length });
+  })();
+  try {
+    await slot(list.map(p => p.name), work);
+    S.revealed = false; boom(true); sleigh(); toast(pick(T.draw));
+  } finally { S.busy = false; }
+}
+
+async function doReset() {
+  S.busy = true; render();
+  try {
+    await S.db.doc('status/main').set({ drawn: false });
+    const old = await S.db.collection('ziehung').get();
+    for (const d of old.docs) await S.db.doc('ziehung/' + d.id).delete();
+    S.revealed = false; snowBurst();
+    toast('Lostopf wieder offen. Die Elfen haben alle Zettel aufgegessen.');
+  } finally { S.busy = false; }
+}
+
+/* ---------- Aktionen ---------- */
+const ACT = {
+  wisdom: () => {
+    const now = Date.now();
+    S.taps = (S.taps || []).filter(t => now - t < 2500).concat(now);
+    if (S.taps.length >= 5) { S.taps = []; releaseRudolph(); return; }
+    toast(pick(T.wisdom)); snowBurst();
+  },
+  poke: (id, b) => {
+    b.classList.remove('drop', 'poke', 'jiggle'); void b.offsetWidth; b.classList.add('poke');
+    toast(pick(T.poke)(S.parts.find(x => x.id === id)?.name || 'jemand'));
+  },
+  edit: () => { S.editing = true; },
+  cancel: () => { S.editing = false; },
+  leave: async () => { await S.db.doc('wichtel/' + S.uid).delete(); toast(pick(T.leave)); },
+  open: async (_, b) => {
+    b.classList.add('opening'); b.disabled = true;
+    await sleep(motionOk ? 1200 : 0);
+    S.revealed = true; render(); boom(true); toast(pick(T.reveal));
+  },
+  wrap: () => { S.revealed = false; toast('Wieder eingepackt. Niemand hat etwas gesehen.'); },
+  draw: doDraw,
+  redraw: doDraw,
+  reset: doReset,
+  del: async id => {
+    const p = S.parts.find(x => x.id === id);
+    await S.db.doc('wichtel/' + id).delete();
+    toast(`${p?.name || 'Der Wichtel'} wurde aus dem Lostopf geschubst.`);
+  },
+};
+const CONFIRM = { leave: 1, draw: 1, redraw: 1, reset: 1, del: 1 };
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const act = b.dataset.act, id = b.dataset.id, ckey = act === 'del' ? 'del:' + id : act;
+  if (CONFIRM[act] && S.confirm !== ckey) {
+    S.confirm = ckey; clearTimeout(S.ct);
+    S.ct = setTimeout(() => { S.confirm = null; render(); }, 4000);
+    render(); return;
+  }
+  S.confirm = null; clearTimeout(S.ct);
+  try { await ACT[act](id, b); } catch (err) { fail(err); }
+  render();
+});
+
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'join') return;
+  e.preventDefault();
+  if (S.busy) return;
+  const f = new FormData(e.target);
+  const name = String(f.get('name') || '').trim().slice(0, 40);
+  const notes = String(f.get('notes') || '').trim().slice(0, 300);
+  if (!name) { toast('Ohne Namen findet dich kein Wichtel.'); return; }
+  const wasIn = !!S.mine;
+  S.busy = true; render();
+  try {
+    await S.db.doc('wichtel/' + S.uid).set({ name, notes, joinedAt: S.mine?.joinedAt || Date.now() });
+    S.editing = false;
+    toast(pick(wasIn ? T.edit : T.join));
+    if (!wasIn) { boom(); snowBurst(); }
+  } catch (err) { fail(err); }
+  finally { S.busy = false; render(); }
+});
+
+/* ---------- Start ---------- */
+(async () => {
+  const timer = setTimeout(() => { S.timedOut = true; render(); }, 10000);
+  const done = () => { if (allLoaded()) { clearTimeout(timer); S.timedOut = false; } render(); };
+  const use = window.claude?.use;
+  const [db, user] = use ? await Promise.all([use('db'), use('user')]) : [null, null];
+  S.uid = user ? await user.id() : null;
+  if (!db || !S.uid) { clearTimeout(timer); S.noDb = true; render(); return; }
+  S.db = db;
+  initRoom();
+  S.owner = await user.isOwner();
+  if ((await user.can('data.write')) === false) S.readOnly = true;
+
+  const dead = e => { console.error(e); S.timedOut = true; render(); };
+  db.collection('wichtel').onSnapshot(snap => {
+    S.parts = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    S.mine = S.parts.find(p => p.id === S.uid) || null;
+    if (!S.mine) S.editing = false;
+    if (!snap.metadata.fromCache) { S.loaded.parts = true; S.partsFresh = true; }
+    done();
+  }, dead);
+  db.doc('status/main').onSnapshot(snap => {
+    S.status = snap.exists ? snap.data() : null;
+    if (!snap.metadata.fromCache) S.loaded.status = true;
+    done();
+  }, dead);
+  db.doc('ziehung/' + S.uid).onSnapshot(snap => {
+    S.assign = snap.exists ? snap.data() : null;
+    if (!S.assign) S.revealed = false;
+    if (!snap.metadata.fromCache) S.loaded.assign = true;
+    done();
+  }, dead);
+})();
+</script>
