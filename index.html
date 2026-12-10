@@ -103,6 +103,8 @@ input:focus, textarea:focus { outline: none; border-color: var(--gold); }
 .linkbtn { font: inherit; font-weight: 700; color: var(--mint); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; justify-self: start; }
 button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
+.steps { margin: 0; padding-left: 1.4em; color: var(--muted); display: grid; gap: 2px; }
+.steps li::marker { color: var(--gold); font-weight: 800; }
 .note { background: var(--card2); border-radius: 12px; padding: 12px 14px; }
 .note .label { display: block; color: var(--mint); font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .note p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -403,6 +405,11 @@ const STAGE = {
   slow: () => `<p class="big">Die Wichtelliste antwortet gerade nicht.</p><p class="muted">Vielleicht hängt das WLAN im Kamin fest. Lade die Seite gleich nochmal.</p>`,
   form: (editing, busy) => `
     <h2>${editing ? 'Eintrag ändern' : 'Trag dich ein'}</h2>
+    ${editing ? '' : `<ol class="steps">
+      <li>Namen eintragen, fertig. Kein Konto nötig.</li>
+      <li>Warten, bis der Wichtel-Boss auslost.</li>
+      <li>Wiederkommen und dein Päckchen auspacken. Darin steht, wen du beschenkst.</li>
+    </ol>`}
     <form id="join" class="form">
       <label for="f-name">Dein Name</label>
       <input id="f-name" name="name" maxlength="40" required autocomplete="name" placeholder="z.B. Keks-Kevin" value="${esc(editing ? S.me.name : '')}">
@@ -428,8 +435,8 @@ const STAGE = {
     <p class="eyebrow">Du bist im Lostopf</p>
     <p class="big">Hallo ${esc(name)}! 🎄</p>
     <div class="note"><span class="label">Darauf muss dein Wichtel achten</span><p>${notes ? esc(notes) : 'Nichts, du isst einfach alles. Respekt.'}</p></div>
-    <div class="note"><span class="label">Dein Wichtel-Code</span><p class="code">${esc(fmtCode(code))}</p><p class="muted small">Schreib ihn dir auf. Damit findest du dein Päckchen auch auf einem anderen Gerät.</p></div>
-    <p class="muted">Sobald der Wichtel-Boss auslost, liegt hier dein Päckchen.</p>
+    <p class="muted">Sobald der Wichtel-Boss auslost, liegt hier dein Päckchen. Komm am besten mit diesem Gerät und diesem Browser wieder, dann erkennt dich die Seite automatisch.</p>
+    <div class="note"><span class="label">Dein Wichtel-Code</span><p class="code">${esc(fmtCode(code))}</p><p class="muted small">Brauchst du nur, wenn du dein Päckchen an einem anderen Gerät öffnen willst. Mach am besten einen Screenshot.</p></div>
     <div class="row">
       <button class="btn ghost" data-act="edit">Ändern</button>
       <button class="btn ghost" data-act="leave">${confirmLeave ? 'Wirklich kneifen?' : 'Doch kneifen'}</button>
